@@ -6,6 +6,7 @@
   const MERGEABLE_PATHS = new Set([
     "data/recipes/_index.json",
     "data/ingredients/_index.json",
+    "data/shopping-items/_index.json",
     "data/categories.json",
     "data/measures.json",
   ]);

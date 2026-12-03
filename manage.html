@@ -27,6 +27,7 @@
           <button type="button" class="btn btn--ghost is-active" data-tab="categories">Categorias</button>
           <button type="button" class="btn btn--ghost" data-tab="measures">Medidas</button>
           <button type="button" class="btn btn--ghost" data-tab="ingredients">Ingredientes</button>
+          <button type="button" class="btn btn--ghost" data-tab="shopping-items">Compras</button>
         </div>
 
         <div data-panel-categories>
@@ -94,6 +95,29 @@
             </form>
           </div>
           <div class="catalog-grid" data-ingredient-list></div>
+        </div>
+
+        <div data-panel-shopping-items hidden>
+          <div class="actions actions--sticky">
+            <button type="button" class="icon-btn icon-btn--primary" data-open-add="shopping-items" aria-label="Adicionar item de compras" title="Adicionar item de compras"></button>
+          </div>
+          <div class="catalog-add" data-add-panel="shopping-items" hidden>
+            <form id="shopping-item-form" class="stack">
+              <label class="field">
+                <span>Nome</span>
+                <input id="shopping-item-name" required placeholder="Detergente" />
+              </label>
+              <div class="field">
+                <span>Foto</span>
+                <div data-shopping-item-image></div>
+              </div>
+              <div class="catalog-add__actions">
+                <button type="submit" class="icon-btn icon-btn--primary" aria-label="Confirmar" title="Confirmar"></button>
+                <button type="button" class="icon-btn" data-cancel-add="shopping-items" aria-label="Cancelar" title="Cancelar"></button>
+              </div>
+            </form>
+          </div>
+          <div class="catalog-grid" data-shopping-item-list></div>
         </div>
       </section>
     </main>

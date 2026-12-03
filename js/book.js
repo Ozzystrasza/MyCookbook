@@ -1750,9 +1750,7 @@
       duplicate.hidden = !showCookRecipeAction;
       if (showCookRecipeAction) {
         if (isDesktop()) {
-          // Use `edit?from=` (not `edit.html?from=`) so local `serve` cleanUrls
-          // does not 301 to `/edit` and drop the query string.
-          duplicate.href = `edit?from=${encodeURIComponent(state.readingId)}`;
+          duplicate.href = `edit.html?from=${encodeURIComponent(state.readingId)}`;
         } else {
           duplicate.removeAttribute("href");
           duplicate.setAttribute("role", "button");
@@ -1766,9 +1764,7 @@
       edit.hidden = !showCookRecipeAction;
       if (showCookRecipeAction) {
         if (isDesktop()) {
-          // Use `edit?id=` (not `edit.html?id=`) so local `serve` cleanUrls
-          // does not 301 to `/edit` and drop the query string.
-          edit.href = `edit?id=${encodeURIComponent(state.readingId)}`;
+          edit.href = `edit.html?id=${encodeURIComponent(state.readingId)}`;
         } else {
           edit.removeAttribute("href");
           edit.setAttribute("role", "button");
@@ -2418,10 +2414,10 @@
       const id = options.id;
       const from = options.from;
       if (from) {
-        window.location.href = `edit?from=${encodeURIComponent(from)}`;
+        window.location.href = `edit.html?from=${encodeURIComponent(from)}`;
         return;
       }
-      window.location.href = id ? `edit?id=${encodeURIComponent(id)}` : "edit.html";
+      window.location.href = id ? `edit.html?id=${encodeURIComponent(id)}` : "edit.html";
       return;
     }
     if (!window.CookbookAuth?.isCook?.()) return;

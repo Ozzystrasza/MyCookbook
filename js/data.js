@@ -31,6 +31,10 @@
     return sortByName(await fetchJson("data/ingredients/_index.json"));
   }
 
+  async function loadShoppingItemIndex() {
+    return sortByName(await fetchJson("data/shopping-items/_index.json"));
+  }
+
   async function loadIngredient(id) {
     return fetchJson(`data/ingredients/${id}.json`);
   }
@@ -154,6 +158,7 @@
     loadCategories,
     loadMeasures,
     loadIngredientIndex,
+    loadShoppingItemIndex,
     loadIngredient,
     loadRecipeIndex,
     loadRecipe,

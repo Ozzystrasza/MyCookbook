@@ -767,6 +767,10 @@ textarea.field-control {
     "qctrl qctrl qctrl";
 }
 
+.line-row.ingredients .actions--row {
+  gap: 0.1rem;
+}
+
 .line-row.ingredients .line-row__ilabel { grid-area: ilabel; }
 .line-row.ingredients .actions--row { grid-area: iremove; }
 .line-row.ingredients .line-row__ipicker { grid-area: ipicker; }
@@ -2782,6 +2786,12 @@ html.is-vv-keyboard .shopping-modal__panel {
 
 .shopping-catalog-item > span:not(.shopping-catalog-item__icon):not(.shopping-catalog-item__thumb) {
   min-width: 0;
+}
+
+.shopping-catalog-item small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8em;
 }
 
 .shopping-recipe-line {

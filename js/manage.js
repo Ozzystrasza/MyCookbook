@@ -3,17 +3,26 @@
   let categories = [];
   let measures = [];
   let ingredients = [];
+  let shoppingItems = [];
   let activeTab = "categories";
   let editingCategoryId = null;
   let editingMeasureId = null;
   let editingIngredientId = null;
+  let editingShoppingItemId = null;
   let ingredientImagePicker = null;
   let ingredientImageFile = null;
   let ingredientImageCleared = false;
+  let shoppingItemImagePicker = null;
+  let shoppingItemImageFile = null;
+  let shoppingItemImageCleared = false;
   let inlineIngredientImagePicker = null;
   let inlineIngredientImageFile = null;
   let inlineIngredientImageCleared = false;
   let inlineIngredientSavedImage = "";
+  let inlineShoppingItemImagePicker = null;
+  let inlineShoppingItemImageFile = null;
+  let inlineShoppingItemImageCleared = false;
+  let inlineShoppingItemSavedImage = "";
   let inBookMode = false;
   let onCloseCb = null;
   let formHandlersBound = false;
@@ -31,6 +40,7 @@
           <button type="button" class="btn btn--ghost is-active" data-tab="categories">Categorias</button>
           <button type="button" class="btn btn--ghost" data-tab="measures">Medidas</button>
           <button type="button" class="btn btn--ghost" data-tab="ingredients">Ingredientes</button>
+          <button type="button" class="btn btn--ghost" data-tab="shopping-items">Compras</button>
         </div>
         <div data-panel-categories>
           <div class="actions actions--sticky">
@@ -96,6 +106,28 @@
           </div>
           <div class="catalog-grid" data-ingredient-list></div>
         </div>
+        <div data-panel-shopping-items hidden>
+          <div class="actions actions--sticky">
+            <button type="button" class="icon-btn icon-btn--primary" data-open-add="shopping-items" aria-label="Adicionar item de compras" title="Adicionar item de compras">${add}</button>
+          </div>
+          <div class="catalog-add" data-add-panel="shopping-items" hidden>
+            <form id="shopping-item-form" class="stack">
+              <label class="field">
+                <span>Nome</span>
+                <input id="shopping-item-name" required placeholder="Detergente" />
+              </label>
+              <div class="field">
+                <span>Foto</span>
+                <div data-shopping-item-image></div>
+              </div>
+              <div class="catalog-add__actions">
+                <button type="submit" class="icon-btn icon-btn--primary" aria-label="Confirmar" title="Confirmar">${check}</button>
+                <button type="button" class="icon-btn" data-cancel-add="shopping-items" aria-label="Cancelar" title="Cancelar">${close}</button>
+              </div>
+            </form>
+          </div>
+          <div class="catalog-grid" data-shopping-item-list></div>
+        </div>
       </div>
     `;
   }
@@ -103,7 +135,8 @@
   function nameInputForTab(tab) {
     if (tab === "categories") return qs("#category-name");
     if (tab === "measures") return qs("#measure-name");
-    return qs("#ingredient-name");
+    if (tab === "ingredients") return qs("#ingredient-name");
+    return qs("#shopping-item-name");
   }
 
   function openAddPanel(tab) {
@@ -125,6 +158,7 @@
     if (tab === "categories") resetCategoryForm();
     else if (tab === "measures") resetMeasureForm();
     else if (tab === "ingredients") resetIngredientForm();
+    else if (tab === "shopping-items") resetShoppingItemForm();
     if (addingTab === tab) addingTab = null;
   }
 
@@ -140,6 +174,7 @@
     qs("[data-panel-categories]").hidden = tab !== "categories";
     qs("[data-panel-measures]").hidden = tab !== "measures";
     qs("[data-panel-ingredients]").hidden = tab !== "ingredients";
+    qs("[data-panel-shopping-items]").hidden = tab !== "shopping-items";
   }
 
   function formatUsageList(titles) {
@@ -206,18 +241,29 @@
     inlineIngredientSavedImage = "";
   }
 
+  function clearInlineShoppingItemPicker() {
+    inlineShoppingItemImagePicker = null;
+    inlineShoppingItemImageFile = null;
+    inlineShoppingItemImageCleared = false;
+    inlineShoppingItemSavedImage = "";
+  }
+
   function cancelInlineEdits({ reRender = true } = {}) {
     const hadCategory = editingCategoryId;
     const hadMeasure = editingMeasureId;
     const hadIngredient = editingIngredientId;
+    const hadShoppingItem = editingShoppingItemId;
     editingCategoryId = null;
     editingMeasureId = null;
     editingIngredientId = null;
+    editingShoppingItemId = null;
     clearInlineIngredientPicker();
+    clearInlineShoppingItemPicker();
     if (!reRender) return;
     if (hadCategory) renderCategories();
     if (hadMeasure) renderMeasures();
     if (hadIngredient) renderIngredients();
+    if (hadShoppingItem) renderShoppingItems();
   }
 
   function focusInlineName(list) {
@@ -714,6 +760,217 @@
     void window.CookbookSync.hydrateImages(list);
   }
 
+  async function mountInlineShoppingItemImage(item) {
+    const host = qs("[data-inline-shopping-item-image]");
+    if (!host) return;
+    inlineShoppingItemSavedImage = item.image || "";
+    inlineShoppingItemImageFile = null;
+    inlineShoppingItemImageCleared = false;
+    inlineShoppingItemImagePicker = mountImagePicker(host, {
+      onChange: (file) => {
+        inlineShoppingItemImageFile = file;
+        inlineShoppingItemImageCleared = !file;
+      },
+    });
+    const preview = inlineShoppingItemSavedImage
+      ? await window.CookbookSync.objectUrl(inlineShoppingItemSavedImage)
+      : "";
+    inlineShoppingItemImagePicker?.setUrl(preview);
+  }
+
+  function renderShoppingItems() {
+    const list = qs("[data-shopping-item-list]");
+    if (!shoppingItems.length) {
+      editingShoppingItemId = null;
+      clearInlineShoppingItemPicker();
+      list.innerHTML = `<div class="empty empty--with-action catalog-empty">
+        <p>Nenhum item de compras no catálogo ainda.</p>
+        <button type="button" class="btn btn--primary" data-open-add-cta="shopping-items">Adicionar item de compras</button>
+      </div>`;
+      list.querySelector("[data-open-add-cta]")?.addEventListener("click", () => {
+        openAddPanel("shopping-items");
+      });
+      return;
+    }
+
+    const editingId = editingShoppingItemId;
+    list.innerHTML = shoppingItems
+      .slice()
+      .sort(byName)
+      .map((item) => {
+        const editing = editingId === item.id;
+        if (editing) {
+          return `
+      <div class="catalog-card is-editing">
+        <div class="catalog-card__image-edit" data-inline-shopping-item-image></div>
+        <div class="catalog-card__body">
+          <div class="catalog-card__meta">
+            <label class="field">
+              <span class="visually-hidden">Nome</span>
+              <input data-inline-name type="text" required value="${escapeHtml(item.name)}" aria-label="Nome do item de compras" />
+            </label>
+          </div>
+          <div class="catalog-card__actions">
+            ${actionButtons({ editAttr: "shopping-item", editId: item.id, deleteAttr: "shopping-item", deleteId: item.id, editing: true })}
+          </div>
+        </div>
+      </div>`;
+        }
+        return `
+      <div class="catalog-card">
+        ${window.CookbookUI.thumbHtml(item.image, "catalog-card__thumb")}
+        <div class="catalog-card__body">
+          <div class="catalog-card__meta">
+            <strong>${escapeHtml(item.name)}</strong>
+          </div>
+          <div class="catalog-card__actions">
+            ${actionButtons({ editAttr: "shopping-item", editId: item.id, deleteAttr: "shopping-item", deleteId: item.id, editing: false })}
+          </div>
+        </div>
+      </div>`;
+      })
+      .join("");
+
+    list.querySelectorAll("[data-edit-shopping-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editingShoppingItemId = btn.dataset.editShoppingItem;
+        renderShoppingItems();
+        focusInlineName(list);
+      });
+    });
+    list.querySelectorAll("[data-cancel-shopping-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editingShoppingItemId = null;
+        clearInlineShoppingItemPicker();
+        renderShoppingItems();
+      });
+    });
+
+    const confirmShoppingItem = async () => {
+      const status = qs("[data-status]");
+      const id = editingShoppingItemId;
+      if (!id) return;
+      const name = list.querySelector("[data-inline-name]")?.value.trim() || "";
+      if (!name) return;
+      try {
+        const ok = await assertNameAvailable(shoppingItems, name, {
+          excludeId: id,
+          label: "um item de compras",
+        });
+        if (!ok) return;
+        const existing = shoppingItems.find((item) => item.id === id);
+        if (!existing) return;
+
+        const file =
+          inlineShoppingItemImageFile || inlineShoppingItemImagePicker?.getFile() || null;
+        const previousImagePath = existing.image || inlineShoppingItemSavedImage || "";
+        let imagePath = inlineShoppingItemImageCleared ? "" : previousImagePath;
+
+        showStatus(status, "Salvando item de compras…", "info");
+        if (file) {
+          const ext = window.CookbookGitHub.extensionForFile(file);
+          imagePath = `data/images/shopping-items/${id}${ext}`;
+          const base64 = await window.CookbookGitHub.fileToBase64(file);
+          await window.CookbookSync.writeBase64(
+            imagePath,
+            base64,
+            `Atualizar imagem do item de compras: ${name}`
+          );
+          if (
+            previousImagePath &&
+            previousImagePath !== imagePath &&
+            previousImagePath.startsWith("data/images/shopping-items/")
+          ) {
+            await window.CookbookSync.remove(
+              previousImagePath,
+              `Remover imagem anterior do item de compras ${id}`
+            );
+          }
+        } else if (
+          inlineShoppingItemImageCleared &&
+          previousImagePath.startsWith("data/images/shopping-items/")
+        ) {
+          await window.CookbookSync.remove(
+            previousImagePath,
+            `Remover imagem do item de compras ${id}`
+          );
+        }
+
+        const record = { id, name, image: imagePath };
+        await window.CookbookSync.writeJson(
+          `data/shopping-items/${id}.json`,
+          record,
+          `Atualizar item de compras: ${name}`
+        );
+        existing.name = name;
+        existing.image = imagePath;
+        shoppingItems = window.CookbookData.sortByName(shoppingItems);
+        await window.CookbookSync.writeJson(
+          "data/shopping-items/_index.json",
+          shoppingItems,
+          `Atualizar índice de itens de compras após ${name}`
+        );
+
+        editingShoppingItemId = null;
+        clearInlineShoppingItemPicker();
+        renderShoppingItems();
+        showStatus(status, "Item salvo neste dispositivo. Use Sincronizar para enviar ao GitHub.", "ok");
+        window.CookbookUI?.nudgeSync?.();
+      } catch (err) {
+        showStatus(status, err.message, "error");
+      }
+    };
+
+    list.querySelectorAll("[data-confirm-shopping-item]").forEach((btn) => {
+      btn.addEventListener("click", () => void confirmShoppingItem());
+    });
+    bindInlineEnterConfirm(list, confirmShoppingItem);
+
+    list.querySelectorAll("[data-delete-shopping-item]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const item = shoppingItems.find((entry) => entry.id === btn.dataset.deleteShoppingItem);
+        if (!item || !window.confirm("Excluir este item do catálogo de compras?")) return;
+        const status = qs("[data-status]");
+        try {
+          showStatus(status, "Excluindo item de compras…", "info");
+          await window.CookbookSync.remove(
+            `data/shopping-items/${item.id}.json`,
+            `Excluir item de compras ${item.id}`
+          );
+          if (item.image && item.image.startsWith("data/images/shopping-items/")) {
+            await window.CookbookSync.remove(
+              item.image,
+              `Excluir imagem do item de compras ${item.id}`
+            );
+          }
+          if (editingShoppingItemId === item.id) {
+            editingShoppingItemId = null;
+            clearInlineShoppingItemPicker();
+          }
+          shoppingItems = window.CookbookData.sortByName(
+            shoppingItems.filter((entry) => entry.id !== item.id)
+          );
+          await window.CookbookSync.writeJson(
+            "data/shopping-items/_index.json",
+            shoppingItems,
+            `Atualizar índice de itens de compras após excluir ${item.id}`
+          );
+          renderShoppingItems();
+          showStatus(status, "Item excluído neste dispositivo. Use Sincronizar para enviar ao GitHub.", "ok");
+          window.CookbookUI?.nudgeSync?.();
+        } catch (err) {
+          showStatus(status, err.message, "error");
+        }
+      });
+    });
+
+    if (editingId) {
+      const item = shoppingItems.find((entry) => entry.id === editingId);
+      if (item) void mountInlineShoppingItemImage(item);
+    }
+    void window.CookbookSync.hydrateImages(list);
+  }
+
   async function saveCategories(message) {
     const status = qs("[data-status]");
     showStatus(status, "Salvando categorias…", "info");
@@ -763,6 +1020,13 @@
     ingredientImageFile = null;
     ingredientImageCleared = false;
     ingredientImagePicker?.setUrl("");
+  }
+
+  function resetShoppingItemForm() {
+    qs("#shopping-item-form")?.reset();
+    shoppingItemImageFile = null;
+    shoppingItemImageCleared = false;
+    shoppingItemImagePicker?.setUrl("");
   }
 
   function decorateFormActionIcons() {
@@ -899,6 +1163,56 @@
         showStatus(status, err.message, "error");
       }
     };
+
+    qs("#shopping-item-form").onsubmit = async (event) => {
+      event.preventDefault();
+      const status = qs("[data-status]");
+      const name = qs("#shopping-item-name").value.trim();
+      if (!name) return;
+      try {
+        const ok = await assertNameAvailable(shoppingItems, name, {
+          label: "um item de compras",
+        });
+        if (!ok) return;
+        const id = window.CookbookData.uniqueId(
+          name,
+          new Set(shoppingItems.map((item) => item.id))
+        );
+        const file = shoppingItemImageFile || shoppingItemImagePicker?.getFile() || null;
+        let imagePath = "";
+        showStatus(status, "Salvando item de compras…", "info");
+
+        if (file) {
+          const ext = window.CookbookGitHub.extensionForFile(file);
+          imagePath = `data/images/shopping-items/${id}${ext}`;
+          const base64 = await window.CookbookGitHub.fileToBase64(file);
+          await window.CookbookSync.writeBase64(
+            imagePath,
+            base64,
+            `Atualizar imagem do item de compras: ${name}`
+          );
+        }
+
+        const record = { id, name, image: imagePath };
+        await window.CookbookSync.writeJson(
+          `data/shopping-items/${id}.json`,
+          record,
+          `Adicionar item de compras: ${name}`
+        );
+        shoppingItems = window.CookbookData.sortByName([...shoppingItems, record]);
+        await window.CookbookSync.writeJson(
+          "data/shopping-items/_index.json",
+          shoppingItems,
+          `Atualizar índice de itens de compras após ${name}`
+        );
+        renderShoppingItems();
+        closeAddPanel("shopping-items");
+        showStatus(status, "Item salvo neste dispositivo. Use Sincronizar para enviar ao GitHub.", "ok");
+        window.CookbookUI?.nudgeSync?.();
+      } catch (err) {
+        showStatus(status, err.message, "error");
+      }
+    };
   }
 
   async function bootEditor({ skipShell = false } = {}) {
@@ -910,21 +1224,29 @@
       window.CookbookUI.mountShell({ active: "manage" });
     }
 
-    [categories, measures, ingredients] = await Promise.all([
+    [categories, measures, ingredients, shoppingItems] = await Promise.all([
       window.CookbookData.loadCategories(),
       window.CookbookData.loadMeasures(),
       window.CookbookData.loadIngredientIndex(),
+      window.CookbookData.loadShoppingItemIndex(),
     ]);
 
     renderCategories();
     renderMeasures();
     renderIngredients();
+    renderShoppingItems();
     setTab("categories");
 
     ingredientImagePicker = mountImagePicker(qs("[data-ingredient-image]"), {
       onChange: (file) => {
         ingredientImageFile = file;
         ingredientImageCleared = !file;
+      },
+    });
+    shoppingItemImagePicker = mountImagePicker(qs("[data-shopping-item-image]"), {
+      onChange: (file) => {
+        shoppingItemImageFile = file;
+        shoppingItemImageCleared = !file;
       },
     });
 
@@ -946,10 +1268,15 @@
     ingredientImagePicker = null;
     ingredientImageFile = null;
     ingredientImageCleared = false;
+    shoppingItemImagePicker = null;
+    shoppingItemImageFile = null;
+    shoppingItemImageCleared = false;
     clearInlineIngredientPicker();
+    clearInlineShoppingItemPicker();
     editingCategoryId = null;
     editingMeasureId = null;
     editingIngredientId = null;
+    editingShoppingItemId = null;
     addingTab = null;
   }
 

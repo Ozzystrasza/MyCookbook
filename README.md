@@ -43,8 +43,9 @@ Use **Sign out** / **Switch role** in the header to return to that gate.
 ### Cook tools
 
 - **New recipe** — title, category, image, and one or more groups. Each group has ingredients and steps.
-- **Manage** — categories, measures (cups, grams, …), and the ingredient catalog (name + picture).
+- **Manage** — categories, measures (cups, grams, …), the ingredient catalog, and **Compras** for non-recipe items (both item catalogs support a name + optional picture).
 - Recipe lines pick ingredients and measures from those catalogs.
+- The shopping list can combine recipe ingredients with items from **Compras**; both use the shopping-list quantity stepper.
 
 ### Saving and sync
 
@@ -74,8 +75,9 @@ Shopping lists and favorites stay on the device only (`localStorage`).
 | `data/categories.json` | Category catalog |
 | `data/measures.json` | Measure catalog |
 | `data/ingredients/` | Ingredient catalog + `_index.json` |
+| `data/shopping-items/` | Compras catalog + `_index.json` |
 | `data/recipes/` | Recipes + `_index.json` |
-| `data/images/` | Ingredient, recipe, and cover images |
+| `data/images/` | Ingredient, Compras, recipe, and cover images |
 
 On narrow screens, edit and manage open inside the book instead of separate pages. Book browse and recipe reading use [StPageFlip](https://nodlik.github.io/StPageFlip/) via the vendored script above (loaded in `index.html` before `js/book.js`). List view and shopping list do not use it.
 

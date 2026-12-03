@@ -725,14 +725,19 @@
       `;
 
       const ingredientHost = wrap.querySelector("[data-ingredient-lines]");
-      (group.ingredients || []).forEach((line, lineIndex) => {
+      const ingredientLines = group.ingredients || [];
+      ingredientLines.forEach((line, lineIndex) => {
         const row = document.createElement("div");
         row.className = "line-row ingredients";
+        const atStart = lineIndex === 0;
+        const atEnd = lineIndex === ingredientLines.length - 1;
         const selectedLabel = catalogLabel("ingredient", line.ingredientId);
         const measureLabel = catalogLabel("measure", line.measureId);
         row.innerHTML = `
           <span class="field-label line-row__ilabel">Ingrediente</span>
           <div class="actions actions--row">
+            <button type="button" class="icon-btn" data-move-ingredient-up aria-label="Mover ingrediente para cima" title="Mover para cima" ${atStart ? "disabled" : ""}>${window.CookbookIcons.keyboardArrowUp()}</button>
+            <button type="button" class="icon-btn" data-move-ingredient-down aria-label="Mover ingrediente para baixo" title="Mover para baixo" ${atEnd ? "disabled" : ""}>${window.CookbookIcons.keyboardArrowDown()}</button>
             <button type="button" class="icon-btn" data-remove-ingredient aria-label="Remover ingrediente" title="Remover">${minusIcon()}</button>
           </div>
           <div class="catalog-picker line-row__ipicker">
@@ -759,6 +764,20 @@
         row.querySelector("[data-measure-trigger]").addEventListener("click", () => {
           openPickModal(row.querySelector('[data-field="measureId"]'), "measure");
         });
+        const moveIngredient = (delta) => {
+          const current = readGroupsFromDom({ keepEmpty: true });
+          const ingredientLines = current[groupIndex].ingredients;
+          const next = lineIndex + delta;
+          if (next < 0 || next >= ingredientLines.length) return;
+          [ingredientLines[lineIndex], ingredientLines[next]] = [
+            ingredientLines[next],
+            ingredientLines[lineIndex],
+          ];
+          markDirty();
+          renderGroups(current);
+        };
+        row.querySelector("[data-move-ingredient-up]").addEventListener("click", () => moveIngredient(-1));
+        row.querySelector("[data-move-ingredient-down]").addEventListener("click", () => moveIngredient(1));
         row.querySelector("[data-remove-ingredient]").addEventListener("click", () => {
           const current = readGroupsFromDom({ keepEmpty: true });
           current[groupIndex].ingredients.splice(lineIndex, 1);

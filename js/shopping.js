@@ -1,6 +1,7 @@
 (function () {
   let measuresCache = null;
   let ingredientsCache = null;
+  let shoppingItemsCache = null;
   let catalogEl = null;
   let recipeEl = null;
   let createModal = null;
@@ -42,20 +43,35 @@
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
       return parsed
-        .filter((item) => item && typeof item.ingredientId === "string")
-        .map((item) => ({
-          ingredientId: item.ingredientId,
-          quantity: Math.max(1, Math.round(Number(item.quantity) || 1)),
-          checked: Boolean(item.checked),
-          amounts: Array.isArray(item.amounts)
-            ? item.amounts
-                .filter((a) => a && a.measureId)
-                .map((a) => ({
-                  quantity: a.quantity == null ? "" : String(a.quantity),
-                  measureId: String(a.measureId),
-                }))
-            : [],
-        }));
+        .filter(
+          (item) =>
+            item &&
+            ((typeof item.itemId === "string" && item.itemId) ||
+              (typeof item.ingredientId === "string" && item.ingredientId) ||
+              (typeof item.purchaseId === "string" && item.purchaseId))
+        )
+        .map((item) => {
+          const itemType =
+            item.itemType === "purchase" || item.purchaseId ? "purchase" : "ingredient";
+          const amounts =
+            itemType === "purchase"
+              ? []
+              : Array.isArray(item.amounts)
+                ? item.amounts
+                    .filter((amount) => amount && amount.measureId)
+                    .map((amount) => ({
+                      quantity: amount.quantity == null ? "" : String(amount.quantity),
+                      measureId: String(amount.measureId),
+                    }))
+                : [];
+          return {
+            itemType,
+            itemId: String(item.itemId ?? item.purchaseId ?? item.ingredientId),
+            quantity: Math.max(1, Math.round(Number(item.quantity) || 1)),
+            checked: Boolean(item.checked),
+            amounts,
+          };
+        });
     } catch {
       return [];
     }
@@ -63,6 +79,10 @@
 
   function saveList(list) {
     localStorage.setItem(storageKey(), JSON.stringify(list));
+  }
+
+  function itemKey(itemType, itemId) {
+    return `${itemType}:${itemId}`;
   }
 
   function parseNumericQty(value) {
@@ -113,19 +133,21 @@
 
   function addRecipeLines(lines) {
     const list = loadList();
-    const byId = new Map(list.map((item) => [item.ingredientId, item]));
+    const byId = new Map(list.map((item) => [itemKey(item.itemType, item.itemId), item]));
     (lines || []).forEach((line) => {
       if (!line?.ingredientId) return;
-      let item = byId.get(line.ingredientId);
+      const key = itemKey("ingredient", line.ingredientId);
+      let item = byId.get(key);
       if (!item) {
         item = {
-          ingredientId: line.ingredientId,
+          itemType: "ingredient",
+          itemId: line.ingredientId,
           quantity: 1,
           checked: false,
           amounts: [],
         };
         list.push(item);
-        byId.set(line.ingredientId, item);
+        byId.set(key, item);
       }
       mergeAmountInto(item.amounts, {
         quantity: line.quantity,
@@ -136,15 +158,18 @@
     return list;
   }
 
-  function addManual(ingredientId) {
-    if (!ingredientId) return loadList();
+  function addManual(itemId, itemType = "ingredient") {
+    if (!itemId) return loadList();
     const list = loadList();
-    const existing = list.find((item) => item.ingredientId === ingredientId);
+    const existing = list.find(
+      (item) => item.itemType === itemType && item.itemId === itemId
+    );
     if (existing) {
       existing.quantity += 1;
     } else {
       list.push({
-        ingredientId,
+        itemType,
+        itemId,
         quantity: 1,
         checked: false,
         amounts: [],
@@ -154,18 +179,18 @@
     return list;
   }
 
-  function setChecked(ingredientId, checked) {
+  function setChecked(itemId, checked, itemType = "ingredient") {
     const list = loadList();
-    const item = list.find((entry) => entry.ingredientId === ingredientId);
+    const item = list.find((entry) => entry.itemType === itemType && entry.itemId === itemId);
     if (!item) return list;
     item.checked = Boolean(checked);
     saveList(list);
     return list;
   }
 
-  function adjustQuantity(ingredientId, delta) {
+  function adjustQuantity(itemId, delta, itemType = "ingredient") {
     const list = loadList();
-    const idx = list.findIndex((entry) => entry.ingredientId === ingredientId);
+    const idx = list.findIndex((entry) => entry.itemType === itemType && entry.itemId === itemId);
     if (idx === -1) return list;
     list[idx].quantity += delta;
     if (list[idx].quantity <= 0) list.splice(idx, 1);
@@ -186,13 +211,19 @@
 
   async function ensureData() {
     // Always reload so manage/edit image path changes (e.g. .png → .svg) show up.
-    const [measures, ingredients] = await Promise.all([
+    const [measures, ingredients, shoppingItems] = await Promise.all([
       window.CookbookData.loadMeasures(),
       window.CookbookData.loadIngredientIndex(),
+      window.CookbookData.loadShoppingItemIndex(),
     ]);
     measuresCache = Object.fromEntries((measures || []).map((m) => [m.id, m]));
     ingredientsCache = Object.fromEntries((ingredients || []).map((i) => [i.id, i]));
-    return { measures: measuresCache, ingredients: ingredientsCache };
+    shoppingItemsCache = Object.fromEntries((shoppingItems || []).map((item) => [item.id, item]));
+    return {
+      measures: measuresCache,
+      ingredients: ingredientsCache,
+      shoppingItems: shoppingItemsCache,
+    };
   }
 
   function formatAmounts(amounts, measures) {
@@ -211,15 +242,15 @@
     catalogEl.hidden = true;
     catalogEl.innerHTML = `
       <div class="shopping-modal__backdrop" data-catalog-close tabindex="-1"></div>
-      <div class="shopping-modal__panel" role="dialog" aria-label="Adicionar ingrediente" aria-modal="true">
+      <div class="shopping-modal__panel" role="dialog" aria-label="Adicionar item à lista de compras" aria-modal="true">
         <div class="shopping-modal__header">
-          <h2 class="shopping-modal__title">Adicionar ingrediente</h2>
+          <h2 class="shopping-modal__title">Adicionar item à lista</h2>
           <button type="button" class="icon-btn" data-catalog-close aria-label="Fechar">
             ${window.CookbookIcons.closeSmall()}
           </button>
         </div>
         <label class="shopping-modal__search">
-          <span class="visually-hidden">Buscar ingrediente</span>
+          <span class="visually-hidden">Buscar item</span>
           <input type="search" data-catalog-search placeholder="Buscar no catálogo" autocomplete="off" />
         </label>
         <div class="shopping-modal__list" data-catalog-list></div>
@@ -267,7 +298,10 @@
       }
       const btn = event.target.closest("[data-catalog-pick]");
       if (!btn) return;
-      addManual(btn.getAttribute("data-catalog-pick"));
+      addManual(
+        btn.getAttribute("data-catalog-pick"),
+        btn.getAttribute("data-catalog-type") || "ingredient"
+      );
       closeCatalogPicker();
       open();
       renderPage();
@@ -502,49 +536,55 @@
       if (!btn || !btn.closest(".shopping-page")) return;
       const id = btn.getAttribute("data-id");
       const action = btn.getAttribute("data-shopping-action");
+      const itemType = btn.getAttribute("data-item-type") || "ingredient";
       if (!id || !action) return;
       if (action === "toggle") {
         const checked = btn.getAttribute("aria-pressed") !== "true";
-        setChecked(id, checked);
+        setChecked(id, checked, itemType);
       } else if (action === "inc") {
-        adjustQuantity(id, 1);
+        adjustQuantity(id, 1, itemType);
       } else if (action === "dec") {
-        adjustQuantity(id, -1);
+        adjustQuantity(id, -1, itemType);
       }
       renderPage();
     });
   }
 
-  function sortShoppingItems(list, ingredients) {
+  function sortShoppingItems(list, ingredients, shoppingItems = {}) {
     return (list || []).slice().sort((a, b) => {
-      const left = ingredients?.[a.ingredientId]?.name || a.ingredientId || "";
-      const right = ingredients?.[b.ingredientId]?.name || b.ingredientId || "";
+      const aId = a.itemId || a.ingredientId;
+      const bId = b.itemId || b.ingredientId;
+      const aCatalog = a.itemType === "purchase" ? shoppingItems : ingredients;
+      const bCatalog = b.itemType === "purchase" ? shoppingItems : ingredients;
+      const left = aCatalog?.[aId]?.name || aId || "";
+      const right = bCatalog?.[bId]?.name || bId || "";
       return String(left).localeCompare(String(right), "pt", { sensitivity: "base" });
     });
   }
 
   async function buildPageUnits() {
-    const { measures, ingredients } = await ensureData();
-    const list = sortShoppingItems(loadList(), ingredients);
+    const { measures, ingredients, shoppingItems } = await ensureData();
+    const list = sortShoppingItems(loadList(), ingredients, shoppingItems);
     const units = [`<h1 class="shopping-page__title">Lista de compras</h1>`];
     if (!list.length) {
       units.push(`<div class="shopping-page__empty-block">
         <p class="shopping-page__empty">Sua lista está vazia.</p>
-        <button type="button" class="btn btn--primary" data-shopping-empty-add>Adicionar ingrediente</button>
+        <button type="button" class="btn btn--primary" data-shopping-empty-add>Adicionar item</button>
       </div>`);
       return units;
     }
     list.forEach((item) => {
-      units.push(rowHtml(item, ingredients, measures));
+      units.push(rowHtml(item, ingredients, measures, shoppingItems));
     });
     return units;
   }
 
-  function rowHtml(item, ingredients, measures) {
-    const ing = ingredients[item.ingredientId];
-    const name = ing?.name || item.ingredientId;
-    const image = ing?.image || "";
-    const amountText = formatAmounts(item.amounts, measures);
+  function rowHtml(item, ingredients, measures, shoppingItems = {}) {
+    const catalog = item.itemType === "purchase" ? shoppingItems : ingredients;
+    const catalogItem = catalog[item.itemId];
+    const name = catalogItem?.name || item.itemId;
+    const image = catalogItem?.image || "";
+    const amountText = item.itemType === "purchase" ? "" : formatAmounts(item.amounts, measures);
     const checked = item.checked;
     return `
       <div class="shopping-row${checked ? " is-checked" : ""}">
@@ -552,7 +592,8 @@
           type="button"
           class="shopping-check-btn"
           data-shopping-action="toggle"
-          data-id="${escapeHtml(item.ingredientId)}"
+          data-id="${escapeHtml(item.itemId)}"
+          data-item-type="${escapeHtml(item.itemType)}"
           aria-pressed="${checked ? "true" : "false"}"
           aria-label="${checked ? "Desmarcar" : "Marcar"} ${escapeHtml(name)}"
         >
@@ -564,9 +605,9 @@
           ${amountText ? `<span class="shopping-row__amount">${escapeHtml(amountText)}</span>` : ""}
         </div>
         <div class="shopping-row__stepper">
-          <button type="button" class="icon-btn shopping-step" data-shopping-action="dec" data-id="${escapeHtml(item.ingredientId)}" aria-label="Diminuir">${window.CookbookIcons.remove()}</button>
+          <button type="button" class="icon-btn shopping-step" data-shopping-action="dec" data-id="${escapeHtml(item.itemId)}" data-item-type="${escapeHtml(item.itemType)}" aria-label="Diminuir">${window.CookbookIcons.remove()}</button>
           <span class="shopping-row__qty">${item.quantity}x</span>
-          <button type="button" class="icon-btn shopping-step" data-shopping-action="inc" data-id="${escapeHtml(item.ingredientId)}" aria-label="Aumentar">${window.CookbookIcons.add()}</button>
+          <button type="button" class="icon-btn shopping-step" data-shopping-action="inc" data-id="${escapeHtml(item.itemId)}" data-item-type="${escapeHtml(item.itemType)}" aria-label="Aumentar">${window.CookbookIcons.add()}</button>
         </div>
       </div>
     `;
@@ -582,16 +623,18 @@
     }
     const listRoot = document.querySelector("[data-shopping-list]");
     if (!listRoot) return;
-    const { measures, ingredients } = await ensureData();
-    const list = sortShoppingItems(loadList(), ingredients);
+    const { measures, ingredients, shoppingItems } = await ensureData();
+    const list = sortShoppingItems(loadList(), ingredients, shoppingItems);
     if (!list.length) {
       listRoot.innerHTML = `<div class="shopping-page__empty-block">
         <p class="shopping-page__empty">Sua lista está vazia.</p>
-        <button type="button" class="btn btn--primary" data-shopping-empty-add>Adicionar ingrediente</button>
+        <button type="button" class="btn btn--primary" data-shopping-empty-add>Adicionar item</button>
       </div>`;
       return;
     }
-    listRoot.innerHTML = list.map((item) => rowHtml(item, ingredients, measures)).join("");
+    listRoot.innerHTML = list
+      .map((item) => rowHtml(item, ingredients, measures, shoppingItems))
+      .join("");
     void window.CookbookSync?.hydrateImages?.(listRoot);
   }
 
@@ -629,27 +672,26 @@
   }
 
   async function renderCatalogList() {
-    const { ingredients } = await ensureData();
+    const { ingredients, shoppingItems } = await ensureData();
     const listRoot = catalogEl.querySelector("[data-catalog-list]");
     const normalize = window.CookbookData.normalizeName;
     const query = normalize(catalogEl.querySelector("[data-catalog-search]")?.value || "");
-    const items = window.CookbookData.sortByName(
-      Object.values(ingredients).filter(
-        (ing) => !query || normalize(ing.name || "").includes(query)
-      )
-    );
+    const items = [
+      ...Object.values(ingredients).map((item) => ({ item, itemType: "ingredient" })),
+      ...Object.values(shoppingItems).map((item) => ({ item, itemType: "purchase" })),
+    ]
+      .filter(({ item }) => !query || normalize(item.name || "").includes(query))
+      .sort((a, b) => window.CookbookData.compareByName(a.item, b.item));
     const rows = items.length
       ? items
-          .map(
-            (ing) => `
-        <button type="button" class="shopping-catalog-item" data-catalog-pick="${escapeHtml(ing.id)}">
-          ${window.CookbookUI.thumbHtml(ing.image, "shopping-catalog-item__thumb")}
-          <span>${escapeHtml(ing.name || ing.id)}</span>
+          .map(({ item, itemType }) => `
+        <button type="button" class="shopping-catalog-item" data-catalog-pick="${escapeHtml(item.id)}" data-catalog-type="${itemType}">
+          ${window.CookbookUI.thumbHtml(item.image, "shopping-catalog-item__thumb")}
+          <span>${escapeHtml(item.name || item.id)}<small>${itemType === "purchase" ? "Compras" : "Ingrediente"}</small></span>
         </button>
-      `
-          )
+      `)
           .join("")
-      : `<p class="shopping-page__empty">Nenhum ingrediente encontrado.</p>`;
+      : `<p class="shopping-page__empty">Nenhum item encontrado.</p>`;
     const createAction = window.CookbookAuth?.isCook?.()
       ? `
       <button type="button" class="shopping-catalog-item shopping-catalog-item--action" data-catalog-create>
