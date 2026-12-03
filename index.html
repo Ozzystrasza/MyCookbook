@@ -22,31 +22,91 @@
     <main class="page page--book">
       <div class="book" data-book>
         <div class="book__chrome" data-book-chrome>
-          <div class="book__modes" data-book-modes>
-            <button
-              type="button"
-              class="book__mode-btn"
-              data-view="book"
-              aria-pressed="true"
-              title="Vista de livro"
-              aria-label="Vista de livro"
-            >
-              <svg width="22" height="22" viewBox="0 -960 960 960" aria-hidden="true">
-                <path fill="currentColor" d="M260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z"/>
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="book__mode-btn"
-              data-view="list"
-              aria-pressed="false"
-              title="Vista de lista"
-              aria-label="Vista de lista"
-            >
-              <svg width="22" height="22" viewBox="0 -960 960 960" aria-hidden="true">
-                <path fill="currentColor" d="M360-200v-80h480v80H360Zm0-240v-80h480v80H360Zm0-240v-80h480v80H360ZM200-160q-33 0-56.5-23.5T120-240q0-33 23.5-56.5T200-320q33 0 56.5 23.5T280-240q0 33-23.5 56.5T200-160Zm0-240q-33 0-56.5-23.5T120-480q0-33 23.5-56.5T200-560q33 0 56.5 23.5T280-480q0 33-23.5 56.5T200-400Zm0-240q-33 0-56.5-23.5T120-720q0-33 23.5-56.5T200-800q33 0 56.5 23.5T280-720q0 33-23.5 56.5T200-640Z"/>
-              </svg>
-            </button>
+          <div class="book__browse-dock">
+            <div class="book__modes" data-book-modes>
+              <button
+                type="button"
+                class="book__mode-btn"
+                data-view="book"
+                aria-pressed="true"
+                title="Vista de livro"
+                aria-label="Vista de livro"
+              >
+                <svg width="22" height="22" viewBox="0 -960 960 960" aria-hidden="true">
+                  <path fill="currentColor" d="M260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z"/>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="book__mode-btn"
+                data-view="list"
+                aria-pressed="false"
+                title="Vista de lista"
+                aria-label="Vista de lista"
+              >
+                <svg width="22" height="22" viewBox="0 -960 960 960" aria-hidden="true">
+                  <path fill="currentColor" d="M360-200v-80h480v80H360Zm0-240v-80h480v80H360Zm0-240v-80h480v80H360ZM200-160q-33 0-56.5-23.5T120-240q0-33 23.5-56.5T200-320q33 0 56.5 23.5T280-240q0 33-23.5 56.5T200-160Zm0-240q-33 0-56.5-23.5T120-480q0-33 23.5-56.5T200-560q33 0 56.5 23.5T280-480q0 33-23.5 56.5T200-400Zm0-240q-33 0-56.5-23.5T120-720q0-33 23.5-56.5T200-800q33 0 56.5 23.5T280-720q0 33-23.5 56.5T200-640Z"/>
+                </svg>
+              </button>
+            </div>
+            <div class="book__actions" data-book-actions>
+              <button
+                type="button"
+                class="book__mode-btn"
+                data-favorites
+                aria-pressed="false"
+                title="Mostrar favoritos"
+                aria-label="Mostrar favoritos"
+              >
+                <svg width="22" height="22" viewBox="0 -960 960 960" aria-hidden="true">
+                  <path fill="currentColor" d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Zm0-108q96-86 158-147.5t98-107q36-45.5 50-81t14-70.5q0-60-40-100t-100-40q-47 0-87 26.5T518-680h-76q-15-41-55-67.5T300-774q-60 0-100 40t-40 100q0 35 14 70.5t50 81q36 45.5 98 107T480-228Zm0-273Z"/>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="book__mode-btn"
+                data-filter-toggle
+                aria-pressed="false"
+                aria-expanded="false"
+                aria-controls="book-filter-panel"
+                title="Filtrar receitas"
+                aria-label="Filtrar receitas"
+              >
+                <svg width="22" height="22" viewBox="0 -960 960 960" aria-hidden="true">
+                  <path fill="currentColor" d="M440-160q-17 0-28.5-11.5T400-200v-240L168-736q-15-20-4.5-42t36.5-22h560q26 0 36.5 22t-4.5 42L560-440v240q0 17-11.5 28.5T520-160h-80Zm40-308 198-252H282l198 252Zm0 0Z"/>
+                </svg>
+              </button>
+              <div
+                id="book-filter-panel"
+                class="book-filter"
+                data-filter-panel
+                hidden
+                role="dialog"
+                aria-label="Filtrar receitas"
+              >
+                <p class="book-filter__title">Status</p>
+                <div class="book-filter__status" data-filter-status role="radiogroup" aria-label="Status da receita">
+                  <label class="shopping-check book-filter__option">
+                    <input type="radio" name="tested-filter" value="all" data-tested-filter checked />
+                    <span>Todas</span>
+                  </label>
+                  <label class="shopping-check book-filter__option">
+                    <input type="radio" name="tested-filter" value="tested" data-tested-filter />
+                    <span>Testadas</span>
+                  </label>
+                  <label class="shopping-check book-filter__option">
+                    <input type="radio" name="tested-filter" value="untested" data-tested-filter />
+                    <span>Não testadas</span>
+                  </label>
+                </div>
+                <p class="book-filter__title">Categorias</p>
+                <div class="book-filter__list" data-filter-list></div>
+                <div class="book-filter__actions">
+                  <button type="button" class="icon-btn" data-filter-reset aria-label="Limpar filtros" title="Limpar filtros"></button>
+                  <button type="button" class="icon-btn icon-btn--primary" data-filter-apply aria-label="Aplicar" title="Aplicar"></button>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="book__reading-bar" data-reading-bar hidden>
             <button type="button" class="icon-btn" data-back aria-label="Voltar">
@@ -125,64 +185,6 @@
               autocomplete="off"
             />
           </label>
-          <div class="book__actions" data-book-actions>
-            <button
-              type="button"
-              class="book__mode-btn"
-              data-favorites
-              aria-pressed="false"
-              title="Mostrar favoritos"
-              aria-label="Mostrar favoritos"
-            >
-              <svg width="22" height="22" viewBox="0 -960 960 960" aria-hidden="true">
-                <path fill="currentColor" d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Zm0-108q96-86 158-147.5t98-107q36-45.5 50-81t14-70.5q0-60-40-100t-100-40q-47 0-87 26.5T518-680h-76q-15-41-55-67.5T300-774q-60 0-100 40t-40 100q0 35 14 70.5t50 81q36 45.5 98 107T480-228Zm0-273Z"/>
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="book__mode-btn"
-              data-filter-toggle
-              aria-pressed="false"
-              aria-expanded="false"
-              aria-controls="book-filter-panel"
-              title="Filtrar receitas"
-              aria-label="Filtrar receitas"
-            >
-              <svg width="22" height="22" viewBox="0 -960 960 960" aria-hidden="true">
-                <path fill="currentColor" d="M440-160q-17 0-28.5-11.5T400-200v-240L168-736q-15-20-4.5-42t36.5-22h560q26 0 36.5 22t-4.5 42L560-440v240q0 17-11.5 28.5T520-160h-80Zm40-308 198-252H282l198 252Zm0 0Z"/>
-              </svg>
-            </button>
-            <div
-              id="book-filter-panel"
-              class="book-filter"
-              data-filter-panel
-              hidden
-              role="dialog"
-              aria-label="Filtrar receitas"
-            >
-              <p class="book-filter__title">Status</p>
-              <div class="book-filter__status" data-filter-status role="radiogroup" aria-label="Status da receita">
-                <label class="shopping-check book-filter__option">
-                  <input type="radio" name="tested-filter" value="all" data-tested-filter checked />
-                  <span>Todas</span>
-                </label>
-                <label class="shopping-check book-filter__option">
-                  <input type="radio" name="tested-filter" value="tested" data-tested-filter />
-                  <span>Testadas</span>
-                </label>
-                <label class="shopping-check book-filter__option">
-                  <input type="radio" name="tested-filter" value="untested" data-tested-filter />
-                  <span>Não testadas</span>
-                </label>
-              </div>
-              <p class="book-filter__title">Categorias</p>
-              <div class="book-filter__list" data-filter-list></div>
-              <div class="book-filter__actions">
-                <button type="button" class="icon-btn" data-filter-reset aria-label="Limpar filtros" title="Limpar filtros"></button>
-                <button type="button" class="icon-btn icon-btn--primary" data-filter-apply aria-label="Aplicar" title="Aplicar"></button>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div class="book__stage">

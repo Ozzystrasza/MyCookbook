@@ -1414,6 +1414,10 @@ textarea.field-control {
   min-height: 2.75rem;
 }
 
+.book__browse-dock {
+  display: contents;
+}
+
 .book__modes {
   grid-column: 1;
   grid-row: 1;
@@ -2126,6 +2130,10 @@ body.is-managing .book__actions {
     padding-right: 1.25rem;
   }
 
+  body:not(.is-gated):not(.is-reading):not(.is-shopping):not(.is-editing):not(.is-managing) .page--book {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+
   .book {
     grid-template-columns: 1fr 1fr;
     gap: 1.15rem;
@@ -2133,6 +2141,43 @@ body.is-managing .book__actions {
 
   .book__chrome {
     display: contents;
+  }
+
+  .book__browse-dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    padding: 0.2rem 0.35rem;
+    transform: translateX(-50%);
+    border: 1px solid rgba(47, 93, 58, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 252, 246, 0.94);
+    box-shadow: 0 4px 16px rgba(28, 36, 28, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  body.is-reading .book__browse-dock,
+  body.is-shopping .book__browse-dock,
+  body.is-editing .book__browse-dock,
+  body.is-managing .book__browse-dock {
+    display: none;
+  }
+
+  .book__browse-dock .book__modes,
+  .book__browse-dock .book__actions {
+    padding: 0;
+    margin-left: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .book__search,
@@ -2152,7 +2197,6 @@ body.is-managing .book__actions {
     grid-column: 1;
     grid-row: 3;
     justify-self: start;
-    margin-left: 1.25rem;
   }
 
   .book__actions {
