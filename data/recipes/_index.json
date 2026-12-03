@@ -141,6 +141,16 @@
     "image": "data/images/recipes/farofa-vegetariana.png"
   },
   {
+    "id": "lasanha",
+    "title": "Lasanha",
+    "categoryIds": [
+      "pratos-especiais",
+      "almo-o",
+      "massas"
+    ],
+    "image": "data/images/recipes/lasanha.png"
+  },
+  {
     "id": "massa-de-pizza",
     "title": "Massa de Pizza",
     "categoryIds": [
@@ -200,6 +210,16 @@
       "pastas"
     ],
     "image": "data/images/recipes/requeij-o-caseiro.jpg"
+  },
+  {
+    "id": "tiras-de-mandioca",
+    "title": "Tiras de mandioca",
+    "categoryIds": [
+      "caseiros",
+      "congelados",
+      "petiscos"
+    ],
+    "image": "data/images/recipes/tiras-de-mandioca.png"
   },
   {
     "id": "torta-de-amendoim",

@@ -1,0 +1,60 @@
+{
+  "id": "tiras-de-mandioca",
+  "title": "Tiras de mandioca",
+  "categoryIds": [
+    "caseiros",
+    "congelados",
+    "petiscos"
+  ],
+  "image": "data/images/recipes/tiras-de-mandioca.png",
+  "groups": [
+    {
+      "id": "group-1",
+      "name": "",
+      "ingredients": [
+        {
+          "ingredientId": "mandioca",
+          "measureId": "to-taste",
+          "quantity": ""
+        },
+        {
+          "ingredientId": "temperos",
+          "measureId": "to-taste",
+          "quantity": ""
+        },
+        {
+          "ingredientId": "queijo-parmes-o",
+          "measureId": "to-taste",
+          "quantity": ""
+        }
+      ],
+      "steps": [
+        {
+          "description": "Cozinhe a mandioca até ficar bem mole"
+        },
+        {
+          "description": "Amasse tudo formando um purê"
+        },
+        {
+          "description": "Adicione temperos a gosto (páprica, pimenta calabresa), e queijo ralado (opcional)"
+        },
+        {
+          "description": "Abra a massa sobre uma forma untada com azeite. Deixe a massa da grossura que preferir as tiras"
+        },
+        {
+          "description": "Faça os cortes na massa para formar as tiras, mas sem remover da forma"
+        },
+        {
+          "description": "Cubra com um plástico e leve ao congelador por 1h"
+        },
+        {
+          "description": "Destaque as tiras uma por uma, e armazene onde preferir, mantenha no congelador"
+        },
+        {
+          "description": "Frite por 15-20 min na airfryer"
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-03T10:09:15.334Z"
+}

@@ -81,7 +81,7 @@
   },
   {
     "id": "carne-mo-da",
-    "name": "Carne moída",
+    "name": "Carne moída (Acém)",
     "image": "data/images/ingredients/carne-mo-da.png"
   },
   {
@@ -228,6 +228,11 @@
     "id": "maracuj",
     "name": "Maracujá",
     "image": "data/images/ingredients/maracuj.png"
+  },
+  {
+    "id": "massa-de-lasanha",
+    "name": "Massa de lasanha",
+    "image": "data/images/ingredients/massa-de-lasanha.png"
   },
   {
     "id": "milho-de-pipoca",

@@ -16,6 +16,10 @@
     "name": "Caseiros"
   },
   {
+    "id": "congelados",
+    "name": "Congelados"
+  },
+  {
     "id": "doces",
     "name": "Doces"
   },

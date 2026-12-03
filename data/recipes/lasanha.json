@@ -1,0 +1,118 @@
+{
+  "id": "lasanha",
+  "title": "Lasanha",
+  "categoryIds": [
+    "pratos-especiais",
+    "almo-o",
+    "massas"
+  ],
+  "image": "data/images/recipes/lasanha.png",
+  "groups": [
+    {
+      "id": "massa",
+      "name": "Massa",
+      "ingredients": [
+        {
+          "ingredientId": "massa-de-lasanha",
+          "measureId": "piece",
+          "quantity": "12"
+        }
+      ],
+      "steps": [
+        {
+          "description": "Cozinhe 12 unidades da massa de lasanha (essa quantidade é específica para a forma que eu uso). Não deixe cozinhar muito, ao dente é o ideal"
+        },
+        {
+          "description": "Separe cada pedaço imediatamente depois de cozinhar, senão gruda tudo. Reserve"
+        }
+      ]
+    },
+    {
+      "id": "molho",
+      "name": "Molho",
+      "ingredients": [
+        {
+          "ingredientId": "carne-mo-da",
+          "measureId": "g",
+          "quantity": "300"
+        },
+        {
+          "ingredientId": "molho-de-tomate",
+          "measureId": "sach",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": "temperos",
+          "measureId": "to-taste",
+          "quantity": ""
+        },
+        {
+          "ingredientId": "alho",
+          "measureId": "to-taste",
+          "quantity": ""
+        },
+        {
+          "ingredientId": "ketchup",
+          "measureId": "to-taste",
+          "quantity": ""
+        },
+        {
+          "ingredientId": "mostarda",
+          "measureId": "to-taste",
+          "quantity": ""
+        }
+      ],
+      "steps": [
+        {
+          "description": "Refogue o alho e adicione a carne, misture até selar por completo"
+        },
+        {
+          "description": "Adicione o molho de tomate e misture bem"
+        },
+        {
+          "description": "Adicione o ketchup, mostarda e os temperos (curry, páprica, pimenta calabresa), misture bem"
+        },
+        {
+          "description": "Deixe cozinhar um pouco pra engrossar (mas não muito), reserve"
+        }
+      ]
+    },
+    {
+      "id": "montagem",
+      "name": "Montagem",
+      "ingredients": [
+        {
+          "ingredientId": "queijo-mussarela",
+          "measureId": "g",
+          "quantity": "250"
+        },
+        {
+          "ingredientId": "requeij-o",
+          "measureId": "to-taste",
+          "quantity": ""
+        }
+      ],
+      "steps": [
+        {
+          "description": "Rale o queijo (ou compre já ralado)"
+        },
+        {
+          "description": "Na forma coloque um pouco de molho e cubra com 3 peças de massa"
+        },
+        {
+          "description": "Passe uma camada de requeijão sobre a camada de massa, adicione mais molho, e por cima cubra com queijo ralado"
+        },
+        {
+          "description": "Repita mais 2-3 vezes até acabar os ingredientes"
+        },
+        {
+          "description": "Dê preferência pra finalizar com molho e queijo por cima, se deixa massa pura por cima ela fica seca"
+        },
+        {
+          "description": "Leve ao forno por 10-15 minutos"
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-02T10:24:02.237Z"
+}
