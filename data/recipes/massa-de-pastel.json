@@ -1,0 +1,69 @@
+{
+  "id": "massa-de-pastel",
+  "title": "Massa de pastel",
+  "categoryIds": [
+    "caseiros",
+    "massas",
+    "vegetariano"
+  ],
+  "image": "data/images/recipes/massa-de-pastel.png",
+  "groups": [
+    {
+      "id": "group-1",
+      "name": "",
+      "ingredients": [
+        {
+          "ingredientId": "flour",
+          "measureId": "g",
+          "quantity": "300"
+        },
+        {
+          "ingredientId": "eggs",
+          "measureId": "piece",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": "gordura-de-porco",
+          "measureId": "colher",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": "butter",
+          "measureId": "colher",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": "milk",
+          "measureId": "cup",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": "salt",
+          "measureId": "pinch",
+          "quantity": "1"
+        }
+      ],
+      "steps": [
+        {
+          "description": "Coloque a farinha em uma bacia e abra um buraco no meio"
+        },
+        {
+          "description": "Adicione os ovos, manteiga, gordura e sal e misture bem"
+        },
+        {
+          "description": "Adicione o leite aos poucos e misture até pegar a consistência ideal"
+        },
+        {
+          "description": "Sove a massa por alguns minutos para ficar mais macia"
+        },
+        {
+          "description": "Deixe descansar por 40 min"
+        },
+        {
+          "description": "Abra a massa e corte no formato desejado"
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-03T10:31:38.396Z"
+}

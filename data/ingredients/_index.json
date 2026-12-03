@@ -180,6 +180,11 @@
     "image": "data/images/ingredients/goiabada.png"
   },
   {
+    "id": "gordura-de-porco",
+    "name": "Gordura de porco",
+    "image": "data/images/ingredients/gordura-de-porco.png"
+  },
+  {
     "id": "ketchup",
     "name": "Ketchup",
     "image": "data/images/ingredients/ketchup.png"

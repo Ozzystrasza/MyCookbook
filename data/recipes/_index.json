@@ -151,6 +151,16 @@
     "image": "data/images/recipes/lasanha.png"
   },
   {
+    "id": "massa-de-pastel",
+    "title": "Massa de pastel",
+    "categoryIds": [
+      "caseiros",
+      "massas",
+      "vegetariano"
+    ],
+    "image": "data/images/recipes/massa-de-pastel.png"
+  },
+  {
     "id": "massa-de-pizza",
     "title": "Massa de Pizza",
     "categoryIds": [
