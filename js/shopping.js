@@ -290,12 +290,6 @@
       renderCatalogList();
     });
     catalogEl.querySelector("[data-catalog-list]")?.addEventListener("click", (event) => {
-      const createBtn = event.target.closest("[data-catalog-create]");
-      if (createBtn) {
-        closeCatalogPicker();
-        openCreateModal();
-        return;
-      }
       const btn = event.target.closest("[data-catalog-pick]");
       if (!btn) return;
       addManual(
@@ -692,16 +686,7 @@
       `)
           .join("")
       : `<p class="shopping-page__empty">Nenhum item encontrado.</p>`;
-    const createAction = window.CookbookAuth?.isCook?.()
-      ? `
-      <button type="button" class="shopping-catalog-item shopping-catalog-item--action" data-catalog-create>
-        <span class="shopping-catalog-item__icon" aria-hidden="true">
-          ${window.CookbookIcons.add()}
-        </span>
-        <span>Novo Ingrediente</span>
-      </button>`
-      : "";
-    listRoot.innerHTML = `${rows}${createAction}`;
+    listRoot.innerHTML = rows;
     void window.CookbookSync?.hydrateImages?.(listRoot);
   }
 

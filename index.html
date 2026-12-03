@@ -84,26 +84,129 @@
                 role="dialog"
                 aria-label="Filtrar receitas"
               >
-                <p class="book-filter__title">Status</p>
-                <div class="book-filter__status" data-filter-status role="radiogroup" aria-label="Status da receita">
-                  <label class="shopping-check book-filter__option">
-                    <input type="radio" name="tested-filter" value="all" data-tested-filter checked />
-                    <span>Todas</span>
-                  </label>
-                  <label class="shopping-check book-filter__option">
-                    <input type="radio" name="tested-filter" value="tested" data-tested-filter />
-                    <span>Testadas</span>
-                  </label>
-                  <label class="shopping-check book-filter__option">
-                    <input type="radio" name="tested-filter" value="untested" data-tested-filter />
-                    <span>Não testadas</span>
-                  </label>
+                <div class="book-filter__tabs" role="tablist" aria-label="Tipos de filtro">
+                  <button
+                    type="button"
+                    id="book-filter-tab-categories"
+                    class="book-filter__tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="book-filter-panel-categories"
+                    tabindex="0"
+                    data-filter-tab="categories"
+                  >Categorias</button>
+                  <button
+                    type="button"
+                    id="book-filter-tab-ingredients"
+                    class="book-filter__tab"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="book-filter-panel-ingredients"
+                    tabindex="-1"
+                    data-filter-tab="ingredients"
+                  >Ingredientes</button>
+                  <button
+                    type="button"
+                    id="book-filter-tab-status"
+                    class="book-filter__tab"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="book-filter-panel-status"
+                    tabindex="-1"
+                    data-filter-tab="status"
+                  >Status</button>
                 </div>
-                <p class="book-filter__title">Categorias</p>
-                <div class="book-filter__list" data-filter-list></div>
+                <section
+                  id="book-filter-panel-categories"
+                  class="book-filter__tab-panel"
+                  role="tabpanel"
+                  aria-labelledby="book-filter-tab-categories"
+                  tabindex="0"
+                  data-filter-tabpanel="categories"
+                >
+                  <fieldset class="book-filter__match" role="radiogroup" aria-label="Correspondência de categorias">
+                    <legend>Receitas com</legend>
+                    <label class="book-filter__match-option">
+                      <input type="radio" name="category-match" value="all" data-category-match checked />
+                      <span>Todas selecionadas</span>
+                    </label>
+                    <label class="book-filter__match-option">
+                      <input type="radio" name="category-match" value="any" data-category-match />
+                      <span>Qualquer selecionada</span>
+                    </label>
+                  </fieldset>
+                  <label class="book-filter__search">
+                    <span class="visually-hidden">Buscar categorias</span>
+                    <input type="search" data-filter-category-search placeholder="Buscar categorias" autocomplete="off" />
+                  </label>
+                  <div class="book-filter__list" data-filter-category-list></div>
+                </section>
+                <section
+                  id="book-filter-panel-ingredients"
+                  class="book-filter__tab-panel"
+                  role="tabpanel"
+                  aria-labelledby="book-filter-tab-ingredients"
+                  tabindex="0"
+                  data-filter-tabpanel="ingredients"
+                  hidden
+                >
+                  <fieldset class="book-filter__match" role="radiogroup" aria-label="Correspondência de ingredientes">
+                    <legend>Receitas com</legend>
+                    <label class="book-filter__match-option">
+                      <input type="radio" name="ingredient-match" value="all" data-ingredient-match checked />
+                      <span>Todos selecionados</span>
+                    </label>
+                    <label class="book-filter__match-option">
+                      <input type="radio" name="ingredient-match" value="any" data-ingredient-match />
+                      <span>Qualquer selecionado</span>
+                    </label>
+                  </fieldset>
+                  <label class="book-filter__search">
+                    <span class="visually-hidden">Buscar ingredientes</span>
+                    <input type="search" data-filter-ingredient-search placeholder="Buscar ingredientes" autocomplete="off" />
+                  </label>
+                  <div class="book-filter__list" data-filter-ingredient-list></div>
+                </section>
+                <section
+                  id="book-filter-panel-status"
+                  class="book-filter__tab-panel"
+                  role="tabpanel"
+                  aria-labelledby="book-filter-tab-status"
+                  tabindex="0"
+                  data-filter-tabpanel="status"
+                  hidden
+                >
+                  <div class="book-filter__status" data-filter-status role="radiogroup" aria-label="Status da receita">
+                    <label class="shopping-check book-filter__option">
+                      <input type="radio" name="tested-filter" value="all" data-tested-filter checked />
+                      <span>Todas</span>
+                    </label>
+                    <label class="shopping-check book-filter__option">
+                      <input type="radio" name="tested-filter" value="tested" data-tested-filter />
+                      <span>Testadas</span>
+                    </label>
+                    <label class="shopping-check book-filter__option">
+                      <input type="radio" name="tested-filter" value="untested" data-tested-filter />
+                      <span>Não testadas</span>
+                    </label>
+                  </div>
+                </section>
+                <p class="book-filter__error" data-filter-error role="alert" hidden></p>
                 <div class="book-filter__actions">
-                  <button type="button" class="icon-btn" data-filter-reset aria-label="Limpar filtros" title="Limpar filtros"></button>
-                  <button type="button" class="icon-btn icon-btn--primary" data-filter-apply aria-label="Aplicar" title="Aplicar"></button>
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    data-filter-reset
+                    aria-label="Limpar filtros"
+                    title="Limpar filtros"
+                  ></button>
+                  <button
+                    type="button"
+                    class="icon-btn icon-btn--primary"
+                    data-filter-apply
+                    aria-label="Confirmar filtros"
+                    title="Confirmar filtros"
+                  ></button>
                 </div>
               </div>
             </div>

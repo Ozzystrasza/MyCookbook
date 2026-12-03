@@ -13,9 +13,14 @@
     recipes: [],
     categories: [],
     categoryFilters: [],
+    categoryMatch: "all",
+    ingredientFilters: [],
+    ingredientMatch: "all",
+    recipeIngredientIds: new Map(),
     searchQuery: "",
     measures: [],
     ingredients: [],
+    ingredientCatalogError: "",
     viewMode: "book",
     mode: "browse",
     browseIndex: 0,
@@ -30,6 +35,8 @@
     editRecipeFrom: null,
     flipping: false,
     filterOpen: false,
+    filterTab: "categories",
+    filterDraft: null,
     favoriteIds: new Set(),
     favoritesOnly: false,
     testedIds: new Set(),
@@ -244,6 +251,17 @@
     return root.querySelector(sel);
   }
 
+  function qsAll(sel, root = document) {
+    return [...root.querySelectorAll(sel)];
+  }
+
+  function setMode(mode) {
+    if (state.mode === "browse" && mode !== "browse") {
+      state.filterTab = "categories";
+    }
+    state.mode = mode;
+  }
+
   function isDesktop() {
     return window.matchMedia(DESKTOP_MQ).matches;
   }
@@ -436,24 +454,41 @@
     render();
   }
 
-  function visibleRecipes() {
+  function matchesSelection(values, selected, mode) {
+    if (!selected.length) return true;
+    const available = new Set(values);
+    return mode === "any"
+      ? selected.some((id) => available.has(id))
+      : selected.every((id) => available.has(id));
+  }
+
+  function filterRecipes(filters) {
     let recipes = state.recipes;
-    if (state.favoritesOnly) {
+    if (filters.favoritesOnly) {
       recipes = recipes.filter((recipe) => state.favoriteIds.has(recipe.id));
     }
-    if (state.testedFilter === "tested") {
+    if (filters.testedFilter === "tested") {
       recipes = recipes.filter((recipe) => state.testedIds.has(recipe.id));
-    } else if (state.testedFilter === "untested") {
+    } else if (filters.testedFilter === "untested") {
       recipes = recipes.filter((recipe) => !state.testedIds.has(recipe.id));
     }
-    if (state.categoryFilters.length) {
+    if (filters.categoryIds.length) {
       recipes = recipes.filter((recipe) => {
         const ids = window.CookbookData.recipeCategoryIds(recipe);
-        return state.categoryFilters.every((id) => ids.includes(id));
+        return matchesSelection(ids, filters.categoryIds, filters.categoryMatch);
       });
     }
+    if (filters.ingredientIds.length) {
+      recipes = recipes.filter((recipe) =>
+        matchesSelection(
+          state.recipeIngredientIds.get(recipe.id) || [],
+          filters.ingredientIds,
+          filters.ingredientMatch
+        )
+      );
+    }
     const normalize = window.CookbookData.normalizeName;
-    const query = normalize(state.searchQuery);
+    const query = normalize(filters.searchQuery);
     if (query) {
       recipes = recipes.filter((recipe) =>
         normalize(recipe.title || "").includes(query)
@@ -462,11 +497,24 @@
     return recipes;
   }
 
+  function visibleRecipes() {
+    return filterRecipes({
+      favoritesOnly: state.favoritesOnly,
+      testedFilter: state.testedFilter,
+      categoryIds: state.categoryFilters,
+      categoryMatch: state.categoryMatch,
+      ingredientIds: state.ingredientFilters,
+      ingredientMatch: state.ingredientMatch,
+      searchQuery: state.searchQuery,
+    });
+  }
+
   function emptyBrowseHtml() {
     const narrowed =
       state.favoritesOnly ||
       state.testedFilter !== "all" ||
       state.categoryFilters.length > 0 ||
+      state.ingredientFilters.length > 0 ||
       state.searchQuery.trim();
     if (state.recipes.length && narrowed) {
       if (state.favoritesOnly && !state.favoriteIds.size) {
@@ -1357,7 +1405,7 @@
 
     window.CookbookAuth.signOut();
     if (state.filterOpen) closeFilterPanel();
-    state.mode = "browse";
+    setMode("browse");
     state.readingId = null;
     state.readingRecipe = null;
     state.readingPages = [];
@@ -1702,7 +1750,10 @@
     });
 
     if (filterToggle) {
-      const filtered = state.categoryFilters.length > 0 || state.testedFilter !== "all";
+      const filtered =
+        state.categoryFilters.length > 0 ||
+        state.ingredientFilters.length > 0 ||
+        state.testedFilter !== "all";
       const filterOn = filtered || state.filterOpen;
       filterToggle.setAttribute("aria-pressed", filtered ? "true" : "false");
       filterToggle.setAttribute("aria-expanded", state.filterOpen ? "true" : "false");
@@ -1786,16 +1837,6 @@
     icon.outerHTML = window.CookbookIcons.checkboxIcon(input.checked);
   }
 
-  function syncFilterCheckboxes() {
-    const list = qs("[data-filter-list]");
-    if (!list) return;
-    const selected = new Set(state.categoryFilters);
-    list.querySelectorAll('input[type="checkbox"][data-category-id]').forEach((input) => {
-      input.checked = selected.has(input.getAttribute("data-category-id"));
-      refreshFilterCheckIcon(input);
-    });
-  }
-
   function syncTestedFilterRadios(value = state.testedFilter) {
     const status = qs("[data-filter-status]");
     if (!status) return;
@@ -1805,41 +1846,130 @@
     });
   }
 
-  function renderFilterList() {
-    const list = qs("[data-filter-list]");
-    if (!list) return;
-    if (!state.categories.length) {
-      list.innerHTML = `<p class="book-filter__empty">Nenhuma categoria ainda.</p>`;
+  function syncMatchRadios(selector, value) {
+    qsAll(selector).forEach((input) => {
+      input.checked = input.value === value;
+    });
+  }
+
+  function renderFilterChoices({
+    listSelector,
+    searchSelector,
+    items,
+    selectedKey,
+    dataAttribute,
+    emptyMessage,
+    errorMessage = "",
+  }) {
+    const list = qs(listSelector);
+    if (!list || !state.filterDraft) return;
+    const query = window.CookbookData.normalizeName(qs(searchSelector)?.value || "");
+    const matches = (items || []).filter((item) =>
+      window.CookbookData.normalizeName(item.name).includes(query)
+    );
+    if (!items?.length) {
+      list.innerHTML = `<p class="book-filter__empty">${escapeHtml(errorMessage || emptyMessage)}</p>`;
       return;
     }
-    const selected = new Set(state.categoryFilters);
-    list.innerHTML = state.categories
+    if (!matches.length) {
+      list.innerHTML = `<p class="book-filter__empty">Nenhum resultado encontrado.</p>`;
+      return;
+    }
+    const selected = new Set(state.filterDraft[selectedKey]);
+    list.innerHTML = matches
       .map(
-        (category) => {
-          const on = selected.has(category.id);
+        (item) => {
+          const on = selected.has(item.id);
           return `
       <label class="shopping-check book-filter__option">
         <input
           type="checkbox"
-          data-category-id="${escapeHtml(category.id)}"
+          ${dataAttribute}="${escapeHtml(item.id)}"
           ${on ? "checked" : ""}
         />
         ${window.CookbookIcons.checkboxIcon(on)}
-        <span>${escapeHtml(category.name)}</span>
+        <span>${escapeHtml(item.name)}</span>
       </label>`;
         }
       )
       .join("");
-    list.querySelectorAll('input[type="checkbox"][data-category-id]').forEach((input) => {
-      input.addEventListener("change", () => refreshFilterCheckIcon(input));
+    list.querySelectorAll(`input[type="checkbox"][${dataAttribute}]`).forEach((input) => {
+      input.addEventListener("change", () => {
+        const selectedIds = new Set(state.filterDraft[selectedKey]);
+        const id = input.getAttribute(dataAttribute);
+        if (input.checked) selectedIds.add(id);
+        else selectedIds.delete(id);
+        state.filterDraft[selectedKey] = [...selectedIds];
+        refreshFilterCheckIcon(input);
+      });
     });
+  }
+
+  function renderFilterLists() {
+    renderFilterChoices({
+      listSelector: "[data-filter-category-list]",
+      searchSelector: "[data-filter-category-search]",
+      items: state.categories,
+      selectedKey: "categoryIds",
+      dataAttribute: "data-category-id",
+      emptyMessage: "Nenhuma categoria ainda.",
+    });
+    renderFilterChoices({
+      listSelector: "[data-filter-ingredient-list]",
+      searchSelector: "[data-filter-ingredient-search]",
+      items: state.ingredients,
+      selectedKey: "ingredientIds",
+      dataAttribute: "data-ingredient-id",
+      emptyMessage: "Nenhum ingrediente ainda.",
+      errorMessage: state.ingredientCatalogError
+        ? `Não foi possível carregar o catálogo de ingredientes. ${state.ingredientCatalogError}`
+        : "",
+    });
+  }
+
+  function setFilterTab(tab, focus = false) {
+    const tabs = qsAll("[data-filter-tab]");
+    if (!tabs.some((item) => item.getAttribute("data-filter-tab") === tab)) return;
+    state.filterTab = tab;
+    tabs.forEach((item) => {
+      const active = item.getAttribute("data-filter-tab") === tab;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-selected", active ? "true" : "false");
+      item.tabIndex = active ? 0 : -1;
+      if (active && focus) item.focus();
+    });
+    qsAll("[data-filter-tabpanel]").forEach((panel) => {
+      panel.hidden = panel.getAttribute("data-filter-tabpanel") !== tab;
+    });
+  }
+
+  function startFilterDraft() {
+    state.filterDraft = {
+      categoryIds: [...state.categoryFilters],
+      categoryMatch: state.categoryMatch,
+      ingredientIds: [...state.ingredientFilters],
+      ingredientMatch: state.ingredientMatch,
+    };
+    const categorySearch = qs("[data-filter-category-search]");
+    const ingredientSearch = qs("[data-filter-ingredient-search]");
+    if (categorySearch) categorySearch.value = "";
+    if (ingredientSearch) ingredientSearch.value = "";
+    syncTestedFilterRadios();
+    syncMatchRadios("[data-category-match]", state.filterDraft.categoryMatch);
+    syncMatchRadios("[data-ingredient-match]", state.filterDraft.ingredientMatch);
+    renderFilterLists();
+    setFilterTab(state.filterTab);
+    const error = qs("[data-filter-error]");
+    if (error) {
+      error.hidden = true;
+      error.textContent = "";
+    }
   }
 
   function openFilterPanel() {
     const panel = qs("[data-filter-panel]");
     if (!panel) return;
-    syncTestedFilterRadios();
-    renderFilterList();
+    startFilterDraft();
     state.filterOpen = true;
     panel.hidden = false;
     updateChrome();
@@ -1848,6 +1978,7 @@
   function closeFilterPanel() {
     if (!state.filterOpen) return;
     state.filterOpen = false;
+    state.filterDraft = null;
     const panel = qs("[data-filter-panel]");
     if (panel) panel.hidden = true;
   }
@@ -1861,19 +1992,78 @@
     }
   }
 
-  function applyFilters() {
-    const list = qs("[data-filter-list]");
-    const next = list
-      ? [...list.querySelectorAll('input[type="checkbox"][data-category-id]:checked')].map((input) =>
-          input.getAttribute("data-category-id")
-        )
-      : [];
+  async function ensureRecipeIngredients(recipes) {
+    const missing = recipes.filter((recipe) => !state.recipeIngredientIds.has(recipe.id));
+    if (!missing.length) return;
+    const loaded = await Promise.all(
+      missing.map(async (recipe) => {
+        const detail = await window.CookbookData.loadRecipe(recipe.id);
+        if (!detail || detail.id !== recipe.id) {
+          throw new Error(`Dados inválidos para a receita "${recipe.title}".`);
+        }
+        const ingredientIds = new Set();
+        (detail.groups || []).forEach((group) => {
+          (group.ingredients || []).forEach((line) => {
+            if (typeof line.ingredientId === "string" && line.ingredientId) {
+              ingredientIds.add(line.ingredientId);
+            }
+          });
+        });
+        return [recipe.id, [...ingredientIds]];
+      })
+    );
+    loaded.forEach(([id, ingredientIds]) => {
+      state.recipeIngredientIds.set(id, ingredientIds);
+    });
+  }
+
+  async function applyFilters() {
+    if (!state.filterDraft) return;
     const status = qs("[data-filter-status]");
     const checkedStatus = status?.querySelector('input[type="radio"][data-tested-filter]:checked');
-    const nextStatus = checkedStatus?.value;
-    state.categoryFilters = next;
+    const draft = {
+      ...state.filterDraft,
+      testedFilter:
+        checkedStatus?.value === "tested" || checkedStatus?.value === "untested"
+          ? checkedStatus.value
+          : "all",
+      favoritesOnly: state.favoritesOnly,
+      searchQuery: state.searchQuery,
+    };
+    const error = qs("[data-filter-error]");
+    if (error) {
+      error.hidden = true;
+      error.textContent = "";
+    }
+    const panel = qs("[data-filter-panel]");
+    const controls = panel ? [...panel.querySelectorAll("button, input")] : [];
+    const previousDisabled = controls.map((control) => control.disabled);
+    controls.forEach((control) => {
+      control.disabled = true;
+    });
+    if (panel) panel.setAttribute("aria-busy", "true");
+    try {
+      if (draft.ingredientIds.length) {
+        await ensureRecipeIngredients(state.recipes);
+      }
+    } catch (err) {
+      if (error) {
+        error.textContent = `Não foi possível carregar as receitas para filtrar por ingredientes. ${err.message || "Tente novamente."}`;
+        error.hidden = false;
+      }
+      return;
+    } finally {
+      controls.forEach((control, index) => {
+        control.disabled = previousDisabled[index];
+      });
+      if (panel) panel.removeAttribute("aria-busy");
+    }
+    state.categoryFilters = [...draft.categoryIds];
+    state.categoryMatch = draft.categoryMatch;
+    state.ingredientFilters = [...draft.ingredientIds];
+    state.ingredientMatch = draft.ingredientMatch;
     state.testedFilter =
-      nextStatus === "tested" || nextStatus === "untested" ? nextStatus : "all";
+      draft.testedFilter;
     state.browseIndex = 0;
     state.listPages = [];
     closeFilterPanel();
@@ -1882,11 +2072,12 @@
 
   function resetFilters() {
     state.categoryFilters = [];
+    state.categoryMatch = "all";
+    state.ingredientFilters = [];
+    state.ingredientMatch = "all";
     state.testedFilter = "all";
     state.browseIndex = 0;
     state.listPages = [];
-    syncTestedFilterRadios("all");
-    syncFilterCheckboxes();
     closeFilterPanel();
     render();
   }
@@ -2303,7 +2494,7 @@
 
       const recipe = await window.CookbookData.loadRecipe(id);
       if (gen !== recipeLoadGen) return;
-      state.mode = "reading";
+      setMode("reading");
       state.readingId = id;
       state.readingRecipe = recipe;
       state.readingPageIndex = 0;
@@ -2326,7 +2517,7 @@
   function closeReading() {
     const restoreScroll = phoneListScroll;
     phoneListScroll = null;
-    state.mode = "browse";
+    setMode("browse");
     state.readingId = null;
     state.readingRecipe = null;
     state.readingPages = [];
@@ -2358,7 +2549,7 @@
 
     window.CookbookShopping?.removeCheckedItems?.();
     const outgoing = animate ? snapshotOutgoingPages() : null;
-    state.mode = "shopping";
+    setMode("shopping");
     state.shoppingPageIndex = 0;
     state.shoppingPages = [];
     syncUrl("push");
@@ -2388,7 +2579,7 @@
     if (state.mode !== "shopping" || modeBridge) return;
     const animate = options.animate !== false && state.coverPhase === "open";
     const outgoing = animate ? snapshotOutgoingPages() : null;
-    state.mode = "browse";
+    setMode("browse");
     state.shoppingPages = [];
     state.shoppingPageIndex = 0;
     syncUrl("replace");
@@ -2437,7 +2628,7 @@
     if (state.mode === "reading") clearReadingState();
 
     const outgoing = animate ? snapshotOutgoingPages() : null;
-    state.mode = "editing";
+    setMode("editing");
     state.editRecipeId = options.id || null;
     state.editRecipeFrom = state.editRecipeId ? null : options.from || null;
     syncUrl("push");
@@ -2462,7 +2653,7 @@
     const animate = options.animate !== false && state.coverPhase === "open";
     const outgoing = animate ? snapshotOutgoingPages() : null;
     window.CookbookEditRecipe?.unmountFromBook?.();
-    state.mode = "browse";
+    setMode("browse");
     state.editRecipeId = null;
     state.editRecipeFrom = null;
     syncUrl("replace");
@@ -2500,7 +2691,7 @@
     if (state.mode === "reading") clearReadingState();
 
     const outgoing = animate ? snapshotOutgoingPages() : null;
-    state.mode = "managing";
+    setMode("managing");
     syncUrl("push");
     window.CookbookUI?.mountShell?.({ active: "home" });
 
@@ -2526,6 +2717,7 @@
       ]);
       state.measures = measures || [];
       state.ingredients = ingredients || [];
+      state.ingredientCatalogError = "";
     } catch (_) {
       /* keep existing catalog */
     }
@@ -2536,7 +2728,7 @@
     const animate = options.animate !== false && state.coverPhase === "open";
     const outgoing = animate ? snapshotOutgoingPages() : null;
     window.CookbookManage?.unmountFromBook?.();
-    state.mode = "browse";
+    setMode("browse");
     syncUrl("replace");
     void refreshCatalog().then(() => {
       if (!animate) {
@@ -2571,7 +2763,7 @@
     }
     if (state.mode === "reading") {
       clearReadingState();
-      state.mode = "browse";
+      setMode("browse");
     }
     syncUrl("replace");
     render();
@@ -2743,6 +2935,24 @@
       e.stopPropagation();
       toggleFilterPanel();
     });
+    qsAll("[data-filter-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        setFilterTab(tab.getAttribute("data-filter-tab"));
+      });
+      tab.addEventListener("keydown", (e) => {
+        const tabs = qsAll("[data-filter-tab]");
+        const index = tabs.indexOf(tab);
+        let nextIndex = index;
+        if (e.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") nextIndex = 0;
+        else if (e.key === "End") nextIndex = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        const nextTab = tabs[nextIndex].getAttribute("data-filter-tab");
+        setFilterTab(nextTab, true);
+      });
+    });
     const filterReset = qs("[data-filter-reset]");
     if (filterReset) {
       filterReset.innerHTML = window.CookbookIcons.mop();
@@ -2751,8 +2961,22 @@
     const filterApply = qs("[data-filter-apply]");
     if (filterApply) {
       filterApply.innerHTML = window.CookbookIcons.check();
-      filterApply.addEventListener("click", applyFilters);
+      filterApply.addEventListener("click", () => {
+        void applyFilters();
+      });
     }
+    qs("[data-filter-category-search]")?.addEventListener("input", renderFilterLists);
+    qs("[data-filter-ingredient-search]")?.addEventListener("input", renderFilterLists);
+    qsAll("[data-category-match]").forEach((input) => {
+      input.addEventListener("change", () => {
+        if (state.filterDraft) state.filterDraft.categoryMatch = input.value;
+      });
+    });
+    qsAll("[data-ingredient-match]").forEach((input) => {
+      input.addEventListener("change", () => {
+        if (state.filterDraft) state.filterDraft.ingredientMatch = input.value;
+      });
+    });
     qs("[data-favorites]")?.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -2769,6 +2993,9 @@
       if (e.target.closest("[data-clear-browse-filters]")) {
         e.preventDefault();
         state.categoryFilters = [];
+        state.categoryMatch = "all";
+        state.ingredientFilters = [];
+        state.ingredientMatch = "all";
         state.testedFilter = "all";
         state.favoritesOnly = false;
         state.searchQuery = "";
@@ -2776,8 +3003,6 @@
         if (search) search.value = "";
         state.browseIndex = 0;
         state.listPages = [];
-        syncTestedFilterRadios("all");
-        syncFilterCheckboxes();
         closeFilterPanel();
         render();
         updateChrome();
@@ -2918,14 +3143,17 @@
     await loadFavorites();
     loadTested();
 
+    const measuresRequest = window.CookbookData.loadMeasures().catch(() => []);
     try {
       [state.measures, state.ingredients] = await Promise.all([
-        window.CookbookData.loadMeasures(),
+        measuresRequest,
         window.CookbookData.loadIngredientIndex(),
       ]);
-    } catch (_) {
-      state.measures = [];
+      state.ingredientCatalogError = "";
+    } catch (err) {
+      state.measures = await measuresRequest;
       state.ingredients = [];
+      state.ingredientCatalogError = err.message || "Falha ao carregar o catálogo.";
     }
 
     bindUi();

@@ -40,6 +40,10 @@ On first visit you choose:
 
 Use **Sign out** / **Switch role** in the header to return to that gate.
 
+### Browsing and filtering
+
+Use the filter button to combine recipe status, category, and ingredient filters. Category and ingredient lists are searchable, and each lets you match recipes with all selected items or any selected item. **Confirm** applies the filter choices; **Clear** resets them.
+
 ### Cook tools
 
 - **New recipe** — title, category, image, and one or more groups. Each group has ingredients and steps.
