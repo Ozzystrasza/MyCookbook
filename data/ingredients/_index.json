@@ -85,6 +85,11 @@
     "image": "data/images/ingredients/carne-mo-da.png"
   },
   {
+    "id": "castanha-de-caju",
+    "name": "Castanha de caju",
+    "image": "data/images/ingredients/castanha-de-caju.webp"
+  },
+  {
     "id": "cebola",
     "name": "Cebola",
     "image": "data/images/ingredients/cebola.webp"
@@ -225,6 +230,11 @@
     "image": "data/images/ingredients/manga.png"
   },
   {
+    "id": "manjeric-o",
+    "name": "Manjericão",
+    "image": "data/images/ingredients/manjeric-o.png"
+  },
+  {
     "id": "butter",
     "name": "Manteiga",
     "image": "data/images/ingredients/butter.png"
@@ -323,6 +333,11 @@
     "id": "temperos",
     "name": "Temperos",
     "image": "data/images/ingredients/temperos.png"
+  },
+  {
+    "id": "tomate",
+    "name": "Tomate",
+    "image": "data/images/ingredients/tomate.webp"
   },
   {
     "id": "vinagre-de-lcool",
