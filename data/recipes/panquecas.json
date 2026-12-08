@@ -11,11 +11,6 @@
       "name": "",
       "ingredients": [
         {
-          "ingredientId": "flour",
-          "measureId": "cup",
-          "quantity": "1"
-        },
-        {
           "ingredientId": "sugar",
           "measureId": "colher",
           "quantity": "1/2"
@@ -39,6 +34,11 @@
           "ingredientId": "fermento",
           "measureId": "colher",
           "quantity": "1/2"
+        },
+        {
+          "ingredientId": "flour",
+          "measureId": "cup",
+          "quantity": "1"
         }
       ],
       "steps": [
@@ -54,5 +54,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-11-17T10:13:00.732Z"
+  "updatedAt": "2026-12-08T15:56:07.268Z"
 }
