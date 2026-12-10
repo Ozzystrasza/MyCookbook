@@ -210,6 +210,11 @@
     "image": "data/images/ingredients/leite-de-coco.avif"
   },
   {
+    "id": "leite-em-p",
+    "name": "Leite em pó",
+    "image": "data/images/ingredients/leite-em-p.jpg"
+  },
+  {
     "id": "lim-o",
     "name": "Limão",
     "image": "data/images/ingredients/lim-o.png"
