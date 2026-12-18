@@ -1973,6 +1973,25 @@
     state.filterOpen = true;
     panel.hidden = false;
     updateChrome();
+    positionFilterPanel();
+  }
+
+  function positionFilterPanel() {
+    const panel = qs("[data-filter-panel]");
+    if (!panel || panel.hidden) return;
+    if (!window.matchMedia("(orientation: portrait)").matches) {
+      panel.style.top = "";
+      return;
+    }
+
+    const toggle = qs("[data-filter-toggle]");
+    if (!toggle) return;
+    const anchor = toggle.getBoundingClientRect();
+    const panelHeight = panel.getBoundingClientRect().height;
+    const gap = 8;
+    const above = anchor.top - panelHeight - gap;
+    const top = above >= gap ? above : Math.min(anchor.bottom + gap, window.innerHeight - panelHeight - gap);
+    panel.style.top = `${Math.max(gap, top)}px`;
   }
 
   function closeFilterPanel() {
@@ -3059,6 +3078,7 @@
         if (state.viewMode === "list") state.listPages = [];
         if (usesFlipBook()) lastFlipSize = null;
         render();
+        positionFilterPanel();
       }, 120);
     });
 

@@ -2339,6 +2339,16 @@ body.is-managing .book__actions {
   }
 }
 
+@media (orientation: portrait) {
+  .book-filter {
+    position: fixed;
+    top: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
 @media (min-width: 800px) {
   .book__chrome {
     grid-template-columns: auto minmax(0, 1fr) auto;
