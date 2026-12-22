@@ -2340,6 +2340,13 @@ body.is-managing .book__actions {
 }
 
 @media (orientation: portrait) {
+  .book__browse-dock {
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    transform: none;
+  }
+
   .book-filter {
     position: fixed;
     top: auto;
