@@ -249,6 +249,15 @@
     const header = qs("[data-site-header]");
     if (!header) return;
 
+    if (!qs("[data-app-version]")) {
+      const version = document.createElement("small");
+      version.className = "app-version";
+      version.dataset.appVersion = "";
+      version.textContent = "1.0.1";
+      version.setAttribute("aria-label", "Versão 1.0.1");
+      document.body.append(version);
+    }
+
     const cook = window.CookbookAuth.isCook();
     const standalone = active === "edit" || active === "manage";
 
