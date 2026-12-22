@@ -2366,6 +2366,7 @@ body.is-managing .book__actions {
   .book-filter {
     position: fixed;
     top: auto;
+    bottom: auto;
     left: 50%;
     right: auto;
     transform: translateX(-50%);

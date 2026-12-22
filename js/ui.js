@@ -253,8 +253,8 @@
       const version = document.createElement("small");
       version.className = "app-version";
       version.dataset.appVersion = "";
-      version.textContent = "1.0.2";
-      version.setAttribute("aria-label", "Versão 1.0.2");
+      version.textContent = "1.0.3";
+      version.setAttribute("aria-label", "Versão 1.0.3");
       document.body.append(version);
     }
 
