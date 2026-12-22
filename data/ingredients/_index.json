@@ -295,6 +295,16 @@
     "image": "data/images/ingredients/p-o.png"
   },
   {
+    "id": "p-prica",
+    "name": "Páprica",
+    "image": "data/images/ingredients/p-prica.png"
+  },
+  {
+    "id": "pimenta-calabresa",
+    "name": "Pimenta calabresa",
+    "image": "data/images/ingredients/pimenta-calabresa.jpg"
+  },
+  {
     "id": "piment-o",
     "name": "Pimentão",
     "image": "data/images/ingredients/piment-o.png"
