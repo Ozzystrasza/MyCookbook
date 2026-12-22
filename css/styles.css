@@ -2359,6 +2359,8 @@ body.is-managing .book__actions {
     right: 0;
     margin-inline: auto;
     transform: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .book-filter {
